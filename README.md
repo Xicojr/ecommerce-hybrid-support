@@ -1,121 +1,121 @@
-# Assistente Híbrido de Atendimento ao Cliente (E-commerce)
+# Hybrid AI Customer Support Assistant (E-commerce)
 
-Projeto prático desenvolvido no **Módulo 1 — Disciplina 1 (M1D1)** da **Pós-Graduação em Engenharia de IA**: *Avaliação de Caso de Uso de IA para Empresa Real — Atendimento ao Cliente em E-commerce*.
+Practical capstone project developed for **Module 1 — Course 1 (M1D1)** of the **Postgraduate Program in AI Engineering**: *Real-World AI Use Case Evaluation — E-commerce Customer Support*.
 
-A solução traduz em código a recomendação executiva do estudo de caso: em vez de "usar IA em tudo" (hype / overengineering / alto custo), o sistema combina **regras determinísticas**, **classificação de intenção por Machine Learning**, **LLM controlado com RAG** e **escalonamento humano** — com rastreabilidade completa de cada decisão.
+This system turns the case study's executive recommendation into working code: instead of "using AI everywhere" (hype, overengineering, and high token costs), it combines **deterministic rules**, **ML intent classification**, a **controlled RAG-backed LLM**, and **human escalation** — with full traceability for every decision.
 
 ---
 
-## 🎯 Sobre o Projeto
+## 🎯 About the Project
 
-Uma operação fictícia de e-commerce (**Loja Aurora**) que recebe ~25 mil solicitações de suporte por mês precisa reduzir tempo de resposta (9h → instantâneo) e custo operacional sem comprometer qualidade nem aderência às políticas internas.
+A mid-sized fictional e-commerce company (**Loja Aurora**) handling ~25,000 support requests per month needs to reduce average response time (from 9 hours to instant) and operational costs without compromising service quality or adherence to internal policies.
 
-### 🏗️ Arquitetura do Pipeline Híbrido
+### 🏗️ Hybrid Pipeline Architecture
 
 ```mermaid
 flowchart TD
-    A["Mensagem do cliente"] --> G["Camada 0 · Guardrails"]
-    G -->|prompt injection / abuso| X["Resposta segura + log"]
-    G -->|cliente insatisfeito| H["Escalonamento humano (ticket)"]
-    G --> R["Camada 1 · Regras determinísticas"]
-    R -->|match| RR["Resposta oficial (custo zero)"]
-    R -->|sem match| C["Camada 2 · Classificador ML"]
-    C -->|confiança alta, sem nuance| CR["Resposta pré-definida / consulta de pedido"]
-    C -->|baixa confiança ou caso complexo| L["Camada 3 · LLM controlado + RAG"]
-    L --> V["Validação: confiança + fontes citadas"]
-    V -->|aprovado| LR["Resposta contextualizada com fontes"]
-    V -->|reprovado / erro| H
+    A["Customer message"] --> G["Layer 0 · Guardrails"]
+    G -->|prompt injection / abuse| X["Safe response + log"]
+    G -->|frustrated / offensive| H["Human escalation (ticket)"]
+    G --> R["Layer 1 · Deterministic rules"]
+    R -->|match| RR["Official policy reply (zero cost)"]
+    R -->|no match| C["Layer 2 · ML intent classifier"]
+    C -->|high confidence, no nuance| CR["Canned reply / order lookup"]
+    C -->|low confidence or complex case| L["Layer 3 · Controlled LLM + RAG"]
+    L --> V["Validation: confidence + cited sources"]
+    V -->|approved| LR["Grounded contextual reply with sources"]
+    V -->|rejected / error| H
 ```
 
-### 🌟 Funcionalidades Principais
+### 🌟 Key Features
 
-1. **🛡️ Guardrails (Camada 0):** bloqueia tentativas de *prompt injection* e excesso de tamanho; encaminha linguagem ofensiva diretamente para um atendente humano.
-2. **⚡ Motor de Regras Determinísticas (Camada 1):** resolve perguntas altamente previsíveis (horário, política de devolução, frete grátis, formas de pagamento) com custo zero e auditoria por `rule_id`. Editável pelo painel sem redeploy.
-3. **🎯 Classificador de Intenção (Camada 2 — scikit-learn):** pipeline `TF-IDF (word + char n-grams) + Regressão Logística` treinado sobre 7 classes (`entrega`, `rastreio`, `troca`, `reembolso`, `pagamento`, `cancelamento`, `outro`). Detecta números de pedido (ex.: `10231`–`10236`) para consulta determinística e identifica sinais de complexidade (ex.: *"rastreio diz entregue mas não chegou"*) que exigem a Camada 3.
-4. **🧠 LLM Controlado com RAG (Camada 3):** acionado apenas quando há necessidade semântica. Recupera trechos apenas das fontes autorizadas (`faq`, `policy`, `operational`) via **pgvector** no Supabase (ou busca lexical TF-IDF em modo local), usa **OpenAI `gpt-4o-mini`** com saída estruturada (JSON Schema) e valida confiança + citação de fontes antes de responder.
-5. **🤝 Escalonamento Humano & Painel do Atendente:** cria tickets automaticamente para respostas de baixa confiança ou pedido explícito de humano. Atendentes autenticados (bcrypt + sessão assinada `HttpOnly`) respondem na mesma conversa.
-6. **📊 Métricas de Negócio:** distribuição e latência por camada, taxa de automação, taxa de escalonamento, tokens consumidos e economia estimada frente ao cenário *"LLM em tudo"*.
+1. **🛡️ Guardrails (Layer 0):** blocks prompt injection attempts and oversized inputs; routes offensive/frustrated messages directly to human support.
+2. **⚡ Deterministic Rules Engine (Layer 1):** handles highly predictable queries (business hours, return policy, free shipping, payment methods) at zero token cost with `rule_id` auditability. Editable from the dashboard without redeployment.
+3. **🎯 Intent Classifier (Layer 2 — scikit-learn):** `TF-IDF (word + char n-grams) + Logistic Regression` pipeline trained across 7 classes (`entrega`, `rastreio`, `troca`, `reembolso`, `pagamento`, `cancelamento`, `outro`). Extracts order numbers (e.g., `10231`–`10236`) for deterministic order tracking and flags semantic complexity signals (e.g., *"tracking says delivered but nothing arrived"*) for Layer 3.
+4. **🧠 Controlled LLM with RAG (Layer 3):** triggered only when semantic interpretation is needed. Retrieves chunks strictly from authorized sources (`faq`, `policy`, `operational`) via **Supabase pgvector** (or local TF-IDF lexical fallback), calls **OpenAI `gpt-4o-mini`** with structured JSON Schema output, and validates both confidence and source citations before replying.
+5. **🤝 Human Escalation & Agent Dashboard:** automatically opens tickets for low-confidence responses or explicit human requests. Authenticated agents (`bcrypt` + signed `HttpOnly` session cookies) reply directly inside the same conversation.
+6. **📊 Business Metrics:** request distribution and average latency per layer, automation rate, escalation rate, LLM token usage, and estimated cost savings compared to an *"LLM everywhere"* baseline.
 
 ---
 
-## 🚀 Tecnologias Utilizadas
+## 🚀 Tech Stack
 
 - **Back-End:** Python 3.11+, Flask (Blueprints), Pydantic v2, bcrypt
 - **Front-End:** Jinja2, Tailwind CSS (CDN), HTMX, Alpine.js
-- **Machine Learning & IA:** scikit-learn (`TfidfVectorizer` + `LogisticRegression`), OpenAI (`gpt-4o-mini` + `text-embedding-3-small`)
-- **Banco de Dados:** Supabase (PostgreSQL + extensão `pgvector`), com **In-Memory Store fallback** automático para desenvolvimento e testes
-- **Qualidade:** pytest e Ruff
+- **Machine Learning & AI:** scikit-learn (`TfidfVectorizer` + `LogisticRegression`), OpenAI (`gpt-4o-mini` + `text-embedding-3-small`)
+- **Database:** Supabase (PostgreSQL + `pgvector`), with an automatic **In-Memory Store fallback** for local development and tests
+- **Code Quality:** pytest and Ruff
 
 ---
 
-## 📁 Estrutura do Repositório
+## 📁 Repository Structure
 
 ```text
 ├── docs/
-│   ├── ARCHITECTURE.md               # Stack e arquitetura
-│   └── CASE_ANALYSIS.md              # Síntese do estudo de caso (M1D1)
-├── specs/                            # Especificações funcionais por módulo
+│   ├── ARCHITECTURE.md               # Stack and system architecture
+│   └── CASE_ANALYSIS.md              # M1D1 case study summary
+├── specs/                            # Functional specifications per module
 │   ├── _template.md
 │   ├── chat.md  ├── rules-layer.md  ├── classifier.md
 │   ├── llm-rag.md  ├── escalation.md  └── dashboard.md
 ├── supabase/migrations/
 │   ├── 001_create_accounts.sql
-│   ├── 002_create_knowledge_base.sql # + pgvector e RPC match_knowledge
+│   ├── 002_create_knowledge_base.sql # + pgvector and match_knowledge RPC
 │   ├── 003_create_rules.sql
 │   ├── 004_create_orders.sql
 │   ├── 005_create_conversations_messages.sql
 │   ├── 006_create_tickets.sql
 │   └── 900_seed.sql
 ├── data/
-│   ├── intents_dataset.csv           # Dataset rotulado (175 exemplos, 7 classes)
-│   └── knowledge/*.md                # Fontes autorizadas da Loja Aurora
+│   ├── intents_dataset.csv           # Labeled dataset (175 samples, 7 classes)
+│   └── knowledge/*.md                # Authorized knowledge base documents
 ├── scripts/
-│   ├── generate_seed_sql.py          # Gera 900_seed.sql a partir de app/seed.py
-│   ├── bootstrap_supabase.py         # Popula knowledge_base + embeddings + atendente
-│   └── evaluate_classifier.py        # Validação cruzada 5-fold do classificador
+│   ├── generate_seed_sql.py          # Generates 900_seed.sql from app/seed.py
+│   ├── bootstrap_supabase.py         # Seeds knowledge_base + embeddings + default agent
+│   └── evaluate_classifier.py        # 5-fold cross-validation report
 ├── app/
 │   ├── __init__.py                   # create_app()
-│   ├── config.py                     # Leitura de .env e detecção de fallbacks
-│   ├── schemas.py                    # Validação Pydantic v2
-│   ├── seed.py                       # Dados iniciais compartilhados
-│   ├── api/v1.py                     # Endpoints REST (/api/v1/*)
-│   ├── web.py                        # Páginas HTML + HTMX
-│   ├── repositories/                 # Store abstrato, MemoryStore e SupabaseStore
+│   ├── config.py                     # Environment loading and fallback detection
+│   ├── schemas.py                    # Pydantic v2 request schemas
+│   ├── seed.py                       # Shared seed data
+│   ├── api/v1.py                     # REST API endpoints (/api/v1/*)
+│   ├── web.py                        # HTML + HTMX pages
+│   ├── repositories/                 # Abstract Store, MemoryStore, SupabaseStore
 │   ├── services/                     # pipeline, guardrails, rules, classifier, retriever, llm, escalation, metrics, auth, knowledge, tickets
-│   └── templates/                    # Jinja2 (chat, login, tickets, métricas, conhecimento)
-├── tests/                            # Suíte pytest (24 testes)
+│   └── templates/                    # Jinja2 templates (chat, login, tickets, metrics, knowledge)
+├── tests/                            # pytest suite (24 tests)
 ├── pyproject.toml
 └── run.py
 ```
 
 ---
 
-## 🔌 Endpoints da API (`/api/v1`)
+## 🔌 REST API Endpoints (`/api/v1`)
 
-| Método | Endpoint | Descrição | Auth |
+| Method | Endpoint | Description | Auth |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Status da aplicação e modo ativo (`in-memory` / `production`) | Não |
-| `POST` | `/api/v1/chat` | Processa mensagem no pipeline híbrido | Não |
-| `GET` | `/api/v1/conversations/:id` | Histórico completo de uma conversa | Não |
-| `POST` | `/api/v1/sign-in` | Login do atendente (emite cookie de sessão `HttpOnly`) | Não |
-| `POST` | `/api/v1/auth/sign-out` | Encerra a sessão | Não |
-| `GET` | `/api/v1/auth/me` | Retorna o atendente autenticado | Sim |
-| `GET` | `/api/v1/tickets` | Lista tickets escalonados (`?status=open\|in_progress\|resolved`) | Sim |
-| `GET` | `/api/v1/tickets/:id` | Detalhes do ticket e histórico da conversa | Sim |
-| `POST` | `/api/v1/tickets/:id/reply` | Envia resposta humana na conversa | Sim |
-| `PATCH` | `/api/v1/tickets/:id` | Atualiza o status do ticket | Sim |
-| `GET` | `/api/v1/metrics` | Métricas por camada, latência, tokens e economia | Sim |
-| `GET` / `POST` | `/api/v1/knowledge` | Lista ou cria documento autorizado na base | Sim |
-| `PATCH` | `/api/v1/knowledge/:id` | Atualiza ou ativa/desativa documento | Sim |
-| `POST` | `/api/v1/knowledge/reindex` | Recalcula embeddings (`pgvector`) | Sim |
-| `GET` / `POST` | `/api/v1/rules` | Lista ou cria regra determinística (Camada 1) | Sim |
-| `PATCH` | `/api/v1/rules/:id` | Atualiza ou ativa/desativa regra | Sim |
+| `GET` | `/health` | Application health and active mode (`in-memory` / `production`) | No |
+| `POST` | `/api/v1/chat` | Processes a customer message through the hybrid pipeline | No |
+| `GET` | `/api/v1/conversations/:id` | Returns full conversation history | No |
+| `POST` | `/api/v1/sign-in` | Agent login (issues signed `HttpOnly` session cookie) | No |
+| `POST` | `/api/v1/auth/sign-out` | Clears the active session | No |
+| `GET` | `/api/v1/auth/me` | Returns the authenticated agent | Yes |
+| `GET` | `/api/v1/tickets` | Lists escalated tickets (`?status=open\|in_progress\|resolved`) | Yes |
+| `GET` | `/api/v1/tickets/:id` | Returns ticket details and conversation messages | Yes |
+| `POST` | `/api/v1/tickets/:id/reply` | Sends a human agent reply to the conversation | Yes |
+| `PATCH` | `/api/v1/tickets/:id` | Updates ticket status | Yes |
+| `GET` | `/api/v1/metrics` | Per-layer distribution, latency, tokens, and cost savings | Yes |
+| `GET` / `POST` | `/api/v1/knowledge` | Lists or creates authorized knowledge base documents | Yes |
+| `PATCH` | `/api/v1/knowledge/:id` | Updates or toggles a knowledge document | Yes |
+| `POST` | `/api/v1/knowledge/reindex` | Recomputes vector embeddings (`pgvector`) | Yes |
+| `GET` / `POST` | `/api/v1/rules` | Lists or creates deterministic rules (Layer 1) | Yes |
+| `PATCH` | `/api/v1/rules/:id` | Updates or toggles a rule | Yes |
 
 ---
 
-## 🛠️ Como Executar Localmente
+## 🛠️ Running Locally
 
-### 1. Instalar dependências
+### 1. Install dependencies
 
 ```bash
 python3 -m venv .venv
@@ -123,32 +123,32 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-### 2. Configurar variáveis de ambiente (Opcional)
+### 2. Configure environment variables (Optional)
 
 ```bash
 cp .env.example .env
 ```
 
-> **Modo Resiliente:** Sem configurar `SUPABASE_*` ou `OPENAI_API_KEY`, o sistema roda imediatamente em modo local usando o store em memória, busca lexical TF-IDF e fallback extrativo — ideal para desenvolvimento, demonstração e testes.
+> **Resilient Local Mode:** Without `SUPABASE_*` or `OPENAI_API_KEY`, the app runs out of the box using the in-memory store, TF-IDF lexical retrieval, and extractive RAG fallback — ideal for local development, demos, and automated testing.
 
-### 3. Iniciar a aplicação
+### 3. Start the server
 
 ```bash
 flask --app run run --debug
 ```
 
-Acesse no navegador:
-- **Chat do Cliente:** http://127.0.0.1:5000/
-- **Painel do Atendente:** http://127.0.0.1:5000/painel/login
-  - Credenciais padrão em modo memória: `atendente@loja-aurora.com` / `aurora123`
-- **Métricas:** http://127.0.0.1:5000/painel/metricas
-- **Base de Conhecimento & Regras:** http://127.0.0.1:5000/painel/conhecimento
+Open in your browser:
+- **Customer Chat:** http://127.0.0.1:5000/
+- **Agent Dashboard Login:** http://127.0.0.1:5000/painel/login
+  - Default credentials in memory mode: `atendente@loja-aurora.com` / `aurora123`
+- **Metrics Dashboard:** http://127.0.0.1:5000/painel/metricas
+- **Knowledge Base & Rules:** http://127.0.0.1:5000/painel/conhecimento
 
-### 4. (Opcional) Conectar ao Supabase
+### 4. (Optional) Connect to Supabase
 
-1. Execute os arquivos `supabase/migrations/001_*.sql` até `006_*.sql` e `900_seed.sql` no SQL Editor do seu projeto Supabase.
-2. Preencha `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` e `OPENAI_API_KEY` no `.env`.
-3. Carregue a base de conhecimento com embeddings e o atendente padrão:
+1. Run `supabase/migrations/001_*.sql` through `006_*.sql` and `900_seed.sql` in your Supabase SQL Editor.
+2. Fill in `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `OPENAI_API_KEY` in `.env`.
+3. Seed the knowledge base with embeddings and create the default agent:
 
 ```bash
 python scripts/bootstrap_supabase.py
@@ -156,16 +156,16 @@ python scripts/bootstrap_supabase.py
 
 ---
 
-## 🧪 Testes, Avaliação do Classificador e Lint
+## 🧪 Tests, Classifier Evaluation & Lint
 
 ```bash
-# Suíte automatizada (24 testes)
+# Automated test suite (24 tests)
 pytest
 
-# Validação cruzada 5-fold do classificador de intenção
+# 5-fold cross-validation of the intent classifier
 python scripts/evaluate_classifier.py
 
-# Lint e formatação com Ruff
+# Lint and formatting check with Ruff
 ruff check .
 ruff format --check .
 ```
