@@ -75,12 +75,17 @@ def test_escalation_reply_and_metrics_flow(client, app):
     assert close_res.status_code == 200
     assert close_res.get_json()["ticket"]["status"] == "resolved"
 
-    # Métricas refletem o fluxo
+    # Métricas refletem o fluxo e os KPIs executivos vinculados à matriz
     metrics_res = client.get("/api/v1/metrics")
     assert metrics_res.status_code == 200
     m = metrics_res.get_json()
     assert m["total_responses"] == 3
     assert m["tickets"]["resolved"] == 1
+    assert m["baseline_human_hours"] == 9.0
+    assert "blocked_rate" in m
+    assert "avg_auto_latency_ms" in m
+    assert m["projection_monthly"]["volume"] == 25_000
+    assert m["projection_monthly"]["all_llm_usd"] >= m["projection_monthly"]["hybrid_llm_usd"]
 
 
 def test_dynamic_rule_and_knowledge_crud(client, app):

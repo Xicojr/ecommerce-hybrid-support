@@ -2,7 +2,9 @@
 
 Practical capstone project developed for **Module 1 — Course 1 (M1D1)** of the **Postgraduate Program in AI Engineering**: *Real-World AI Use Case Evaluation — E-commerce Customer Support*.
 
-This system turns the case study's executive recommendation into working code: instead of "using AI everywhere" (hype, overengineering, and high token costs), it combines **deterministic rules**, **ML intent classification**, a **controlled RAG-backed LLM**, and **human escalation** — with full traceability for every decision.
+This system turns the case study's executive recommendation into working code: instead of "using AI everywhere" (hype, overengineering, and high token costs), it combines **deterministic rules**, **ML intent classification**, a **controlled RAG-backed LLM**, and **human escalation** — backed by a **weighted decision matrix (4.55 / 5.00)** and live traceable KPIs.
+
+> 📄 **Executive Report (5 pages, 1-page Executive Summary):** [`docs/EXECUTIVE_REPORT.pdf`](docs/EXECUTIVE_REPORT.pdf) · **Full Analysis & Weighted Matrix:** [`docs/CASE_ANALYSIS.md`](docs/CASE_ANALYSIS.md)
 
 ---
 
@@ -53,7 +55,8 @@ flowchart TD
 ```text
 ├── docs/
 │   ├── ARCHITECTURE.md               # Stack and system architecture
-│   └── CASE_ANALYSIS.md              # M1D1 case study summary
+│   ├── CASE_ANALYSIS.md              # M1D1 weighted decision matrix & KPI traceability
+│   └── EXECUTIVE_REPORT.pdf          # 5-page executive report (1-page summary)
 ├── specs/                            # Functional specifications per module
 │   ├── _template.md
 │   ├── chat.md  ├── rules-layer.md  ├── classifier.md
@@ -72,7 +75,8 @@ flowchart TD
 ├── scripts/
 │   ├── generate_seed_sql.py          # Generates 900_seed.sql from app/seed.py
 │   ├── bootstrap_supabase.py         # Seeds knowledge_base + embeddings + default agent
-│   └── evaluate_classifier.py        # 5-fold cross-validation report
+│   ├── evaluate_classifier.py        # 5-fold cross-validation report
+│   └── build_executive_pdf.py        # Regenerates docs/EXECUTIVE_REPORT.pdf
 ├── app/
 │   ├── __init__.py                   # create_app()
 │   ├── config.py                     # Environment loading and fallback detection

@@ -1,4 +1,10 @@
-"""Métricas de negócio (seção 7 — Justificativa de Negócio)."""
+"""Métricas de negócio (seção 7 — Justificativa de Negócio).
+
+Expõe KPIs rastreáveis diretamente à matriz de decisão em `docs/CASE_ANALYSIS.md`:
+- automação, escalonamento e bloqueios por guardrails;
+- latência média (vs. baseline humano de 9h);
+- custo real vs. cenário "LLM em tudo" e projeção mensal para 25.000 tickets/mês.
+"""
 
 from __future__ import annotations
 
@@ -16,7 +22,9 @@ LAYER_LABELS = {
     "blocked": "Bloqueado",
 }
 
-# Premissa para o cenário "LLM em tudo" quando ainda não houve chamadas reais ao LLM.
+# Premissas do estudo de caso (M1D1 — Loja Aurora)
+BASELINE_HUMAN_HOURS = 9.0
+MONTHLY_TICKET_VOLUME = 25_000
 ASSUMED_TOKENS_IN = 900
 ASSUMED_TOKENS_OUT = 180
 
@@ -41,7 +49,19 @@ def compute_metrics(store: Store) -> dict:
         avg_in, avg_out = ASSUMED_TOKENS_IN, ASSUMED_TOKENS_OUT
     all_llm_cost = estimate_cost(int(avg_in * total), int(avg_out * total))
 
-    automated = sum(by_layer[layer] for layer in ("rules", "classifier", "llm"))
+    automated_layers = ("rules", "classifier", "llm")
+    automated = sum(by_layer[layer] for layer in automated_layers)
+    auto_latencies = [lat for layer in automated_layers for lat in latencies[layer]]
+    avg_auto_latency_ms = round(sum(auto_latencies) / len(auto_latencies)) if auto_latencies else 0
+
+    # Projeção mensal para o volume real da Loja Aurora (25k tickets/mês).
+    # Quando há tráfego observado, usa a fração de mensagens que acionaram a Camada 3;
+    # caso contrário, usa o mix alvo de referência (25% LLM).
+    observed_llm_share = (by_layer["llm"] / total) if total else 0.25
+    unit_llm_cost = estimate_cost(int(avg_in), int(avg_out))
+    projected_all_llm = unit_llm_cost * MONTHLY_TICKET_VOLUME
+    projected_hybrid = projected_all_llm * observed_llm_share
+
     tickets = store.list_tickets()
 
     def pct(value: int) -> float:
@@ -63,7 +83,10 @@ def compute_metrics(store: Store) -> dict:
         ],
         "automation_rate": pct(automated),
         "escalation_rate": pct(by_layer["human"]),
-        "llm_usage_rate": pct(len(llm_messages)),
+        "blocked_rate": pct(by_layer["blocked"]),
+        "llm_usage_rate": pct(by_layer["llm"]),
+        "avg_auto_latency_ms": avg_auto_latency_ms,
+        "baseline_human_hours": BASELINE_HUMAN_HOURS,
         "tokens": {"input": tokens_in, "output": tokens_out},
         "cost": {
             "actual_usd": round(actual_cost, 6),
@@ -72,6 +95,13 @@ def compute_metrics(store: Store) -> dict:
             "savings_percent": (
                 round(100 * (1 - actual_cost / all_llm_cost), 1) if all_llm_cost else 0.0
             ),
+        },
+        "projection_monthly": {
+            "volume": MONTHLY_TICKET_VOLUME,
+            "llm_share_percent": round(observed_llm_share * 100, 1),
+            "hybrid_llm_usd": round(projected_hybrid, 2),
+            "all_llm_usd": round(projected_all_llm, 2),
+            "savings_usd": round(max(0.0, projected_all_llm - projected_hybrid), 2),
         },
         "tickets": {
             "open": sum(1 for t in tickets if t["status"] == "open"),
