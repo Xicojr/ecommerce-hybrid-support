@@ -1,0 +1,75 @@
+{% set meta = layer_meta.get(result.layer, layer_meta['rules']) %}
+
+<div class="flex justify-end">
+  <div class="bg-stone-900 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm max-w-lg whitespace-pre-line">
+    {{ user_message }}
+  </div>
+</div>
+
+<div class="flex gap-3">
+  <div class="w-8 h-8 rounded-full bg-stone-900 text-amber-300 flex items-center justify-center text-xs font-semibold shrink-0">LA</div>
+  <div class="bg-white border border-stone-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-stone-800 max-w-xl shadow-xs space-y-2">
+    <div class="flex flex-wrap items-center gap-2 text-[11px]">
+      <span class="px-2 py-0.5 rounded-full border font-medium {{ meta.classes }}">{{ meta.label }}</span>
+      {% if result.intent %}
+        <span class="text-stone-500">intenção: <strong>{{ result.intent }}</strong></span>
+      {% endif %}
+      {% if result.confidence is not none %}
+        <span class="text-stone-500">confiança: {{ '%.0f'|format(result.confidence * 100) }}%</span>
+      {% endif %}
+      <span class="text-stone-400">{{ result.latency_ms }} ms</span>
+    </div>
+
+    <p class="whitespace-pre-line leading-relaxed">{{ result.reply }}</p>
+
+    {% if result.sources %}
+      <div class="pt-1.5 border-t border-stone-100 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
+        <span>Fontes:</span>
+        {% for src in result.sources %}
+          <span class="px-2 py-0.5 rounded bg-stone-100 text-stone-700">{{ src.title }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if result.escalated and result.ticket_id %}
+      <div class="pt-1.5 border-t border-amber-100 text-[11px] text-amber-800">
+        Ticket aberto: <code class="font-mono">{{ result.ticket_id[:8] }}</code>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Atualiza o conversation_id no formulário (out-of-band swap) -->
+<input type="hidden" id="conversation-id" name="conversation_id" value="{{ result.conversation_id }}" hx-swap-oob="true" />
+
+<!-- Atualiza o painel lateral de rastreabilidade (out-of-band swap) -->
+<div id="pipeline-trace" hx-swap-oob="true" class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm space-y-3">
+  <div class="flex items-center justify-between">
+    <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-500">
+      Rastreabilidade da última resposta
+    </h2>
+    <span class="text-[11px] text-stone-400">{{ result.latency_ms }} ms</span>
+  </div>
+  <ol class="space-y-2 text-xs">
+    {% for step in result.trace %}
+      <li class="flex items-start gap-2">
+        <span class="mt-0.5 w-2 h-2 rounded-full shrink-0
+          {% if step.status in ('matched', 'answered') %}bg-emerald-500
+          {% elif step.status == 'blocked' %}bg-rose-500
+          {% elif step.status == 'escalated' %}bg-amber-500
+          {% elif step.status == 'passed' %}bg-sky-500
+          {% else %}bg-stone-300{% endif %}"></span>
+        <div>
+          <span class="font-medium text-stone-800 capitalize">{{ step.layer }}</span>
+          <span class="text-stone-400">({{ step.status }})</span>
+          <p class="text-stone-600">{{ step.detail }}</p>
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+  {% if result.tokens_in or result.tokens_out %}
+    <div class="pt-2 border-t border-stone-100 text-[11px] text-stone-500">
+      Tokens LLM: {{ result.tokens_in }} entrada / {{ result.tokens_out }} saída
+    </div>
+  {% endif %}
+</div>

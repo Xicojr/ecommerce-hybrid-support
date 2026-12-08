@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Fila de Tickets · Loja Aurora{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-xl font-semibold text-stone-900">Fila de Escalonamento Humano</h1>
+    <p class="text-sm text-stone-500">Conversas encaminhadas por baixa confiança ou solicitação direta do cliente.</p>
+  </div>
+  <div class="flex items-center gap-1.5 text-xs">
+    {% for value, label in [(None, 'Todos'), ('open', 'Abertos'), ('in_progress', 'Em andamento'), ('resolved', 'Resolvidos')] %}
+      <a href="{{ url_for('web.panel_tickets', status=value) if value else url_for('web.panel_tickets') }}"
+         class="px-3 py-1.5 rounded-lg border transition {% if active_status == value %}bg-stone-900 text-white border-stone-900{% else %}bg-white text-stone-700 border-stone-200 hover:bg-stone-50{% endif %}">
+        {{ label }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- Lista de tickets -->
+  <div class="lg:col-span-4 space-y-2.5">
+    {% if not tickets %}
+      <div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-sm text-stone-500">
+        Nenhum ticket encontrado para este filtro.
+      </div>
+    {% else %}
+      {% for t in tickets %}
+        <a href="{{ url_for('web.panel_tickets', status=active_status, ticket=t.id) }}"
+           class="block bg-white border rounded-xl p-4 transition {% if selected and selected.id == t.id %}border-stone-900 ring-1 ring-stone-900/10{% else %}border-stone-200 hover:border-stone-400{% endif %}">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-mono text-stone-500">#{{ t.id[:8] }}</span>
+            <span class="px-2 py-0.5 rounded-full font-medium
+              {% if t.status == 'open' %}bg-amber-50 text-amber-800 border border-amber-200
+              {% elif t.status == 'in_progress' %}bg-sky-50 text-sky-800 border border-sky-200
+              {% else %}bg-emerald-50 text-emerald-800 border border-emerald-200{% endif %}">
+              {{ t.status }}
+            </span>
+          </div>
+          <p class="text-sm font-medium text-stone-900 mt-1.5 line-clamp-2">{{ t.preview or '(sem mensagem)' }}</p>
+          <p class="text-xs text-stone-500 mt-1 line-clamp-1">Motivo: {{ t.reason }}</p>
+          {% if t.intent %}
+            <span class="inline-block mt-2 text-[11px] px-2 py-0.5 rounded bg-stone-100 text-stone-600">{{ t.intent }}</span>
+          {% endif %}
+        </a>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Conversa selecionada -->
+  <div class="lg:col-span-8 bg-white border border-stone-200 rounded-2xl shadow-sm overflow-hidden">
+    {% if not selected %}
+      <div class="p-10 text-center text-sm text-stone-500">
+        Selecione um ticket à esquerda para visualizar o histórico e responder ao cliente.
+      </div>
+    {% else %}
+      <div class="px-5 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-semibold text-stone-900">Ticket #{{ selected.id[:8] }}</h2>
+            <span class="text-xs text-stone-500">· Conversa <code>{{ selected.conversation_id[:8] }}</code></span>
+          </div>
+          <p class="text-xs text-stone-600 mt-0.5">Motivo do escalonamento: <strong>{{ selected.reason }}</strong></p>
+        </div>
+        <div class="flex items-center gap-2">
+          {% if selected.status != 'resolved' %}
+            <form method="post" action="{{ url_for('web.panel_ticket_status', ticket_id=selected.id) }}">
+              <input type="hidden" name="status" value="resolved" />
+              <button type="submit" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
+                Marcar como resolvido
+              </button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('web.panel_ticket_status', ticket_id=selected.id) }}">
+              <input type="hidden" name="status" value="open" />
+              <button type="submit" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50">
+                Reabrir
+              </button>
+            </form>
+          {% endif %}
+          <a href="{{ url_for('web.chat_page', c=selected.conversation_id) }}"
+             class="px-3 py-1.5 text-xs rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-50">
+            Ver como cliente
+          </a>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-3 max-h-[440px] overflow-y-auto bg-stone-50/50">
+        {% for msg in selected.messages %}
+          {% if msg.role == 'user' %}
+            <div class="flex justify-start">
+              <div class="bg-white border border-stone-200 rounded-2xl px-4 py-2.5 text-sm max-w-xl">
+                <span class="text-[11px] font-medium text-stone-400 block mb-0.5">Cliente</span>
+                <p class="whitespace-pre-line text-stone-800">{{ msg.content }}</p>
+              </div>
+            </div>
+          {% elif msg.role == 'agent' %}
+            <div class="flex justify-end">
+              <div class="bg-amber-600 text-white rounded-2xl px-4 py-2.5 text-sm max-w-xl">
+                <span class="text-[11px] text-amber-100 block mb-0.5">Atendente Humano</span>
+                <p class="whitespace-pre-line">{{ msg.content }}</p>
+              </div>
+            </div>
+          {% else %}
+            <div class="flex justify-end">
+              <div class="bg-stone-900 text-stone-100 rounded-2xl px-4 py-2.5 text-sm max-w-xl">
+                <span class="text-[11px] text-stone-400 block mb-0.5">
+                  Assistente ({{ msg.layer or 'bot' }}{% if msg.intent %} · {{ msg.intent }}{% endif %})
+                </span>
+                <p class="whitespace-pre-line">{{ msg.content }}</p>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{{ url_for('web.panel_ticket_reply', ticket_id=selected.id) }}"
+            class="p-4 border-t border-stone-200 bg-white space-y-2.5">
+        <textarea name="content" rows="3" required placeholder="Escreva sua resposta ao cliente..."
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/20 focus:border-stone-900"></textarea>
+        <div class="flex justify-end">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-medium hover:bg-stone-800">
+            Enviar resposta humana
+          </button>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

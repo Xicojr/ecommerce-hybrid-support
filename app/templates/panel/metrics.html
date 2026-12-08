@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Métricas · Loja Aurora{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-xl font-semibold text-stone-900">Métricas de Operação &amp; Valor de Negócio</h1>
+  <p class="text-sm text-stone-500">Evidência prática do sistema híbrido: velocidade, automação, governança e economia de tokens.</p>
+</div>
+
+<!-- KPIs principais -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm">
+    <span class="text-xs text-stone-500">Respostas processadas</span>
+    <p class="text-2xl font-semibold text-stone-900 mt-1">{{ data.total_responses }}</p>
+    <span class="text-xs text-stone-500 mt-1 block">Tickets abertos: {{ data.tickets.open }} · resolvidos: {{ data.tickets.resolved }}</span>
+  </div>
+  <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm">
+    <span class="text-xs text-stone-500">Taxa de automação</span>
+    <p class="text-2xl font-semibold text-emerald-700 mt-1">{{ data.automation_rate }}%</p>
+    <span class="text-xs text-stone-500 mt-1 block">Escalonamento humano: {{ data.escalation_rate }}%</span>
+  </div>
+  <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm">
+    <span class="text-xs text-stone-500">Tokens LLM consumidos</span>
+    <p class="text-2xl font-semibold text-violet-700 mt-1">{{ data.tokens.input + data.tokens.output }}</p>
+    <span class="text-xs text-stone-500 mt-1 block">{{ data.tokens.input }} entrada · {{ data.tokens.output }} saída</span>
+  </div>
+  <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm">
+    <span class="text-xs text-stone-500">Economia vs. "LLM em tudo"</span>
+    <p class="text-2xl font-semibold text-stone-900 mt-1">{{ data.cost.savings_percent }}%</p>
+    <span class="text-xs text-stone-500 mt-1 block">
+      Real: US$ {{ '%.5f'|format(data.cost.actual_usd) }} · Tudo LLM: US$ {{ '%.5f'|format(data.cost.all_llm_usd) }}
+    </span>
+  </div>
+</div>
+
+<!-- Distribuição por camada -->
+<div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
+  <h2 class="text-sm font-semibold text-stone-900 mb-4">Distribuição e latência por camada</h2>
+  <div class="space-y-4">
+    {% for item in data.layers %}
+      <div>
+        <div class="flex items-center justify-between text-xs mb-1">
+          <span class="font-medium text-stone-800">{{ item.label }}</span>
+          <span class="text-stone-500">
+            {{ item.count }} ({{ item.percent }}%) · latência média: {{ item.avg_latency_ms }} ms
+          </span>
+        </div>
+        <div class="h-2.5 bg-stone-100 rounded-full overflow-hidden">
+          <div class="h-full rounded-full
+            {% if item.layer == 'rules' %}bg-emerald-500
+            {% elif item.layer == 'classifier' %}bg-sky-500
+            {% elif item.layer == 'llm' %}bg-violet-500
+            {% elif item.layer == 'human' %}bg-amber-500
+            {% else %}bg-rose-500{% endif %}"
+            style="width: {{ item.percent }}%"></div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

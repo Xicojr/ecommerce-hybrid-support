@@ -1,0 +1,176 @@
+text,intent
+qual o prazo de entrega para o meu cep,entrega
+quanto tempo demora para chegar,entrega
+em quantos dias recebo minha compra,entrega
+vocês entregam no interior,entrega
+entrega para o nordeste demora quanto,entrega
+quanto tempo leva a entrega para manaus,entrega
+qual a previsão de entrega de uma compra feita hoje,entrega
+o frete é caro para o sul,entrega
+quanto custa o frete,entrega
+vocês entregam aos sábados,entrega
+se eu comprar hoje chega até sexta,entrega
+qual transportadora vocês usam,entrega
+entregam em área rural,entrega
+quantos dias úteis para entregar em são paulo,entrega
+tem entrega expressa,entrega
+o prazo conta a partir de quando,entrega
+posso retirar na loja em vez de receber em casa,entrega
+quero saber o tempo de entrega,entrega
+vocês enviam para todo o brasil,entrega
+o carteiro passou e não tinha ninguém em casa o que acontece,entrega
+quantas tentativas de entrega são feitas,entrega
+demora muito pra entregar em belo horizonte,entrega
+qual o valor do frete para curitiba,entrega
+quando chega se eu pagar com boleto,entrega
+o prazo de entrega é em dias úteis ou corridos,entrega
+onde está meu pedido,rastreio
+cadê minha encomenda,rastreio
+quero rastrear meu pedido,rastreio
+meu pedido ainda não chegou,rastreio
+como acompanho a entrega do meu pedido,rastreio
+qual o status do meu pedido,rastreio
+ainda não recebi minha entrega,rastreio
+meu pedido está atrasado,rastreio
+não recebi o código de rastreio,rastreio
+o rastreio não atualiza,rastreio
+pedido 10231 onde está,rastreio
+quero saber do pedido 10234,rastreio
+minha compra já foi enviada,rastreio
+meu pedido foi despachado,rastreio
+já saiu para entrega,rastreio
+comprei semana passada e nada até agora,rastreio
+meu pedido sumiu,rastreio
+como está meu pedido número 10232,rastreio
+status da minha compra,rastreio
+quando meu pedido vai chegar,rastreio
+o pedido está parado na transportadora,rastreio
+preciso do código de rastreamento,rastreio
+minha encomenda não chegou ainda,rastreio
+gostaria de consultar meu pedido,rastreio
+acompanhar entrega,rastreio
+posso trocar meu produto,troca
+quero trocar o tamanho da camiseta,troca
+como faço para trocar um produto,troca
+o tênis ficou pequeno quero outro número,troca
+quero devolver um produto,troca
+como funciona a devolução,troca
+recebi a cor errada quero trocar,troca
+comprei e me arrependi quero devolver,troca
+posso trocar por outro modelo,troca
+o produto veio com defeito quero trocar,troca
+qual o prazo para trocar,troca
+a troca tem custo de frete,troca
+preciso trocar um presente que ganhei,troca
+como envio o produto de volta,troca
+quero trocar a calça por um tamanho maior,troca
+não gostei do produto quero devolver,troca
+dá para trocar produto usado,troca
+o produto não serviu,troca
+quero solicitar uma troca,troca
+onde peço a devolução,troca
+consigo trocar sem a etiqueta,troca
+a peça veio diferente da foto quero devolver,troca
+o fone parou de funcionar e quero trocar,troca
+posso devolver depois de 15 dias,troca
+quero mudar o tamanho do vestido,troca
+como funciona o reembolso,reembolso
+quando vou receber meu dinheiro de volta,reembolso
+quero meu dinheiro de volta,reembolso
+qual o prazo do estorno no cartão,reembolso
+o reembolso cai na conta em quantos dias,reembolso
+devolvi o produto e não recebi o reembolso,reembolso
+o estorno ainda não apareceu na fatura,reembolso
+paguei com pix como recebo o reembolso,reembolso
+como sou reembolsado se paguei no boleto,reembolso
+quero o estorno da compra,reembolso
+vocês devolvem o valor do frete,reembolso
+o reembolso é integral,reembolso
+posso receber vale compras em vez de dinheiro,reembolso
+cancelei e quero saber quando volta o dinheiro,reembolso
+a devolução do valor demora quanto,reembolso
+meu reembolso está atrasado,reembolso
+não caiu o estorno ainda,reembolso
+quando o valor volta para o meu cartão,reembolso
+preciso informar conta bancária para reembolso,reembolso
+reembolso pelo pix demora,reembolso
+devolução do dinheiro,reembolso
+quero ser ressarcido,reembolso
+o dinheiro vai voltar em quantas faturas,reembolso
+recebi o crédito do reembolso,reembolso
+como pedir reembolso,reembolso
+quais as formas de pagamento,pagamento
+posso pagar com pix,pagamento
+aceitam cartão de crédito,pagamento
+dá para parcelar em quantas vezes,pagamento
+o boleto vence quando,pagamento
+paguei o boleto e o pedido não foi aprovado,pagamento
+meu pagamento foi recusado,pagamento
+fui cobrado duas vezes,pagamento
+o pix tem desconto,pagamento
+meu cartão foi recusado o que faço,pagamento
+o pagamento está em análise,pagamento
+paguei e o pedido continua aguardando pagamento,pagamento
+aceitam american express,pagamento
+posso pagar com dois cartões,pagamento
+perdi o boleto como gero outro,pagamento
+o qr code do pix expirou,pagamento
+cobrança duplicada no cartão,pagamento
+quanto tempo demora para aprovar o pagamento,pagamento
+tem juros no parcelamento,pagamento
+qual a parcela mínima,pagamento
+aceitam débito,pagamento
+paguei com pix e não confirmou,pagamento
+o valor cobrado está errado,pagamento
+quero pagar no boleto,pagamento
+quando o boleto é compensado,pagamento
+quero cancelar meu pedido,cancelamento
+como cancelo uma compra,cancelamento
+desisti da compra quero cancelar,cancelamento
+posso cancelar depois de pagar,cancelamento
+cancelar pedido,cancelamento
+o pedido já foi enviado ainda posso cancelar,cancelamento
+comprei errado quero cancelar,cancelamento
+meu pedido foi cancelado sozinho por quê,cancelamento
+por que meu pedido foi cancelado,cancelamento
+quero cancelar a compra que fiz hoje,cancelamento
+consigo cancelar pelo site,cancelamento
+como desfazer a compra,cancelamento
+cancelamento de pedido,cancelamento
+fiz o pedido duplicado quero cancelar um,cancelamento
+quero anular minha compra,cancelamento
+não quero mais o produto cancela por favor,cancelamento
+tem multa para cancelar,cancelamento
+o pedido foi cancelado mas eu paguei,cancelamento
+preciso cancelar urgente,cancelamento
+cancela meu pedido,cancelamento
+quero desistir do pedido antes de enviar,cancelamento
+posso cancelar só um item do pedido,cancelamento
+cancelaram meu pedido sem avisar,cancelamento
+cancelar compra no boleto,cancelamento
+como faço o cancelamento,cancelamento
+vocês têm loja física,outro
+quero falar sobre uma parceria comercial,outro
+vocês vendem no atacado,outro
+qual o cnpj da empresa,outro
+o produto tem garantia do fabricante,outro
+como altero minha senha,outro
+esqueci minha senha,outro
+quero alterar o endereço de entrega,outro
+como emito a nota fiscal,outro
+não recebi a nota fiscal,outro
+vocês estão contratando,outro
+qual o tamanho ideal para mim,outro
+o produto é original,outro
+quando volta ao estoque,outro
+tem cupom de desconto,outro
+como cadastro minha conta,outro
+vocês têm aplicativo,outro
+quero excluir minha conta,outro
+quero mudar meu email de cadastro,outro
+qual a voltagem do produto,outro
+o site está fora do ar,outro
+quero dar uma sugestão,outro
+como funciona o programa de fidelidade,outro
+quero fazer uma reclamação,outro
+vocês vendem gift card,outro

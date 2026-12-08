@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Login do Atendente · Loja Aurora{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 bg-white border border-stone-200 rounded-2xl shadow-sm overflow-hidden">
+  <div class="md:col-span-5 bg-stone-900 text-stone-100 p-8 flex flex-col justify-between gap-8">
+    <div>
+      <span class="text-xs uppercase tracking-widest text-amber-300 font-semibold">Operação Assistida</span>
+      <h1 class="text-2xl font-semibold mt-2 leading-snug">Painel do Atendente</h1>
+      <p class="text-sm text-stone-300 mt-3 leading-relaxed">
+        Assuma conversas escalonadas por baixa confiança, acompanhe a economia de tokens gerada pelo roteamento híbrido e mantenha a base de conhecimento oficial atualizada.
+      </p>
+    </div>
+    <div class="text-xs text-stone-400 space-y-1">
+      <p>Camada 1 · Regras determinísticas</p>
+      <p>Camada 2 · Classificador de intenção</p>
+      <p>Camada 3 · LLM controlado com RAG</p>
+      <p class="text-amber-300">Escalonamento · Atendimento humano</p>
+    </div>
+  </div>
+
+  <div class="md:col-span-7 p-8">
+    <h2 class="text-lg font-semibold text-stone-900">Entrar na conta</h2>
+    <p class="text-sm text-stone-500 mt-1">Use suas credenciais de atendente da Loja Aurora.</p>
+
+    {% if error %}
+      <div class="mt-4 px-3.5 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-800">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    <form method="post" class="mt-6 space-y-4">
+      <div>
+        <label for="email" class="block text-xs font-medium text-stone-700 mb-1">E-mail</label>
+        <input id="email" name="email" type="email" required value="{{ email }}"
+               placeholder="atendente@loja-aurora.com"
+               class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/20 focus:border-stone-900" />
+      </div>
+      <div>
+        <label for="password" class="block text-xs font-medium text-stone-700 mb-1">Senha</label>
+        <input id="password" name="password" type="password" required
+               class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/20 focus:border-stone-900" />
+      </div>
+      <button type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-stone-900 text-white text-sm font-medium hover:bg-stone-800 transition">
+        Entrar no painel
+      </button>
+    </form>
+
+    {% if default_password %}
+      <div class="mt-6 p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-600">
+        <p class="font-medium text-stone-800">Modo desenvolvimento (memória)</p>
+        <p class="mt-1">E-mail: <code>atendente@loja-aurora.com</code></p>
+        <p>Senha: <code>{{ default_password }}</code></p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Base de Conhecimento & Regras · Loja Aurora{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-xl font-semibold text-stone-900">Base de Conhecimento &amp; Regras</h1>
+    <p class="text-sm text-stone-500">Controle as fontes autorizadas (RAG) e as regras determinísticas (Camada 1) sem redeploy.</p>
+  </div>
+  <form method="post" action="{{ url_for('web.panel_reindex') }}">
+    <button type="submit" class="px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-300 bg-white text-stone-800 hover:bg-stone-50">
+      Reindexar embeddings (pgvector)
+    </button>
+  </form>
+</div>
+
+<div x-data="{ tab: 'knowledge' }" class="space-y-6">
+  <div class="flex items-center gap-2 border-b border-stone-200 pb-2">
+    <button type="button" @click="tab = 'knowledge'"
+            :class="tab === 'knowledge' ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 border border-stone-200'"
+            class="px-4 py-1.5 rounded-lg text-xs font-medium transition">
+      Fontes Autorizadas ({{ documents|length }})
+    </button>
+    <button type="button" @click="tab = 'rules'"
+            :class="tab === 'rules' ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 border border-stone-200'"
+            class="px-4 py-1.5 rounded-lg text-xs font-medium transition">
+      Regras — Camada 1 ({{ rules|length }})
+    </button>
+  </div>
+
+  <!-- Tab: Base de conhecimento -->
+  <div x-show="tab === 'knowledge'" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <form method="post" action="{{ url_for('web.panel_create_doc') }}"
+          class="lg:col-span-4 bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-3">
+      <h2 class="text-sm font-semibold text-stone-900">Novo documento autorizado</h2>
+      <div>
+        <label class="block text-xs font-medium text-stone-700 mb-1">Tipo de fonte</label>
+        <select name="source_type" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white">
+          <option value="faq">FAQ oficial</option>
+          <option value="policy">Política interna</option>
+          <option value="operational">Documentação operacional</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-stone-700 mb-1">Título</label>
+        <input name="title" required minlength="3" placeholder="Ex.: Política de Trocas — Cupom"
+               class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-stone-700 mb-1">Conteúdo</label>
+        <textarea name="content" rows="5" required minlength="10" placeholder="Texto oficial consultado pelo RAG..."
+                  class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300"></textarea>
+      </div>
+      <button type="submit" class="w-full py-2 rounded-lg bg-stone-900 text-white text-sm font-medium hover:bg-stone-800">
+        Adicionar documento
+      </button>
+    </form>
+
+    <div class="lg:col-span-8 space-y-3">
+      {% for doc in documents %}
+        <div class="bg-white border border-stone-200 rounded-xl p-4 flex items-start justify-between gap-4 {% if not doc.active %}opacity-60{% endif %}">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-semibold">{{ doc.source_type }}</span>
+              <h3 class="text-sm font-medium text-stone-900">{{ doc.title }}</h3>
+            </div>
+            <p class="text-xs text-stone-600 leading-relaxed">{{ doc.content }}</p>
+          </div>
+          <form method="post" action="{{ url_for('web.panel_toggle_doc', doc_id=doc.id) }}">
+            <button type="submit" class="px-2.5 py-1 text-xs rounded-md border border-stone-200 hover:bg-stone-50 shrink-0">
+              {{ 'Desativar' if doc.active else 'Ativar' }}
+            </button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Tab: Regras -->
+  <div x-show="tab === 'rules'" x-cloak class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <form method="post" action="{{ url_for('web.panel_create_rule') }}"
+          class="lg:col-span-4 bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-3">
+      <h2 class="text-sm font-semibold text-stone-900">Nova regra determinística</h2>
+      <div>
+        <label class="block text-xs font-medium text-stone-700 mb-1">Nome (snake_case)</label>
+        <input name="name" required pattern="[a-z0-9_]+" placeholder="ex: cupom_primeira_compra"
+               class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Ação</label>
+          <select name="action" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white">
+            <option value="reply">Responder</option>
+            <option value="escalate">Escalonar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Prioridade</label>
+          <input name="priority" type="number" value="50" min="1" max="1000"
+                 class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-stone-700 mb-1">Padrões regex (um por linha)</label>
+        <textarea name="patterns" rows="3" required placeholder="\bcupom\b"
+                  class="w-full px-3 py-2 text-xs font-mono rounded-lg border border-stone-300"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-stone-700 mb-1">Resposta oficial</label>
+        <textarea name="response" rows="3" required minlength="5"
+                  class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300"></textarea>
+      </div>
+      <button type="submit" class="w-full py-2 rounded-lg bg-stone-900 text-white text-sm font-medium hover:bg-stone-800">
+        Adicionar regra
+      </button>
+    </form>
+
+    <div class="lg:col-span-8 space-y-3">
+      {% for rule in rules %}
+        <div class="bg-white border border-stone-200 rounded-xl p-4 flex items-start justify-between gap-4 {% if not rule.active %}opacity-60{% endif %}">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-semibold text-stone-900">{{ rule.name }}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-stone-100 text-stone-600">prioridade {{ rule.priority }}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded {% if rule.action == 'escalate' %}bg-amber-50 text-amber-800{% else %}bg-emerald-50 text-emerald-800{% endif %}">{{ rule.action }}</span>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              {% for p in rule.patterns %}
+                <code class="text-[11px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-700">{{ p }}</code>
+              {% endfor %}
+            </div>
+            <p class="text-xs text-stone-600">{{ rule.response }}</p>
+          </div>
+          <form method="post" action="{{ url_for('web.panel_toggle_rule', rule_id=rule.id) }}">
+            <button type="submit" class="px-2.5 py-1 text-xs rounded-md border border-stone-200 hover:bg-stone-50 shrink-0">
+              {{ 'Desativar' if rule.active else 'Ativar' }}
+            </button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

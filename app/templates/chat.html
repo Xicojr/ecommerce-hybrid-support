@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Chat · Loja Aurora{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- Coluna principal: Chat -->
+  <section class="lg:col-span-8 bg-white border border-stone-200 rounded-2xl shadow-sm flex flex-col overflow-hidden">
+    <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="font-semibold text-stone-900">Central de Atendimento</h1>
+        <p class="text-xs text-stone-500">Respostas instantâneas com rastreabilidade da camada que atendeu você.</p>
+      </div>
+      <a href="{{ url_for('web.chat_page') }}"
+         class="text-xs px-3 py-1.5 rounded-md border border-stone-200 text-stone-600 hover:bg-stone-50">
+        Nova conversa
+      </a>
+    </div>
+
+    <!-- Histórico -->
+    <div id="chat-messages" class="p-5 space-y-4 min-h-[380px] max-h-[540px] overflow-y-auto bg-stone-50/50">
+      {% if not messages %}
+        <div class="flex gap-3">
+          <div class="w-8 h-8 rounded-full bg-stone-900 text-amber-300 flex items-center justify-center text-xs font-semibold shrink-0">LA</div>
+          <div class="bg-white border border-stone-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-stone-800 max-w-xl shadow-xs">
+            <p>Olá! Sou o assistente virtual da <strong>Loja Aurora</strong>. Como posso ajudar hoje?</p>
+            <p class="text-xs text-stone-500 mt-2">
+              Você pode perguntar sobre pedidos (ex.: <code>10234</code>), entregas, trocas, reembolsos, pagamentos ou cancelamentos.
+            </p>
+          </div>
+        </div>
+      {% else %}
+        {% for msg in messages %}
+          {% if msg.role == 'user' %}
+            <div class="flex justify-end">
+              <div class="bg-stone-900 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm max-w-lg whitespace-pre-line">
+                {{ msg.content }}
+              </div>
+            </div>
+          {% else %}
+            {% set meta = layer_meta.get(msg.layer or 'rules', layer_meta['rules']) %}
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full {% if msg.role == 'agent' %}bg-amber-600 text-white{% else %}bg-stone-900 text-amber-300{% endif %} flex items-center justify-center text-xs font-semibold shrink-0">
+                {% if msg.role == 'agent' %}AT{% else %}LA{% endif %}
+              </div>
+              <div class="bg-white border border-stone-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-stone-800 max-w-xl shadow-xs space-y-2">
+                <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span class="px-2 py-0.5 rounded-full border font-medium {{ meta.classes }}">
+                    {% if msg.role == 'agent' %}Atendente Humano{% else %}{{ meta.label }}{% endif %}
+                  </span>
+                  {% if msg.intent %}
+                    <span class="text-stone-500">intenção: <strong>{{ msg.intent }}</strong></span>
+                  {% endif %}
+                  {% if msg.confidence is not none %}
+                    <span class="text-stone-500">confiança: {{ '%.0f'|format(msg.confidence * 100) }}%</span>
+                  {% endif %}
+                  {% if msg.latency_ms %}
+                    <span class="text-stone-400">{{ msg.latency_ms }} ms</span>
+                  {% endif %}
+                </div>
+                <p class="whitespace-pre-line leading-relaxed">{{ msg.content }}</p>
+                {% if msg.sources %}
+                  <div class="pt-1.5 border-t border-stone-100 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
+                    <span>Fontes:</span>
+                    {% for src in msg.sources %}
+                      <span class="px-2 py-0.5 rounded bg-stone-100 text-stone-700">{{ src.title }}</span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <!-- Formulário de envio -->
+    <form id="chat-form"
+          hx-post="{{ url_for('web.chat_send') }}"
+          hx-target="#chat-messages"
+          hx-swap="beforeend"
+          hx-indicator="#chat-loading"
+          hx-on::after-request="this.reset(); const box = document.getElementById('chat-messages'); box.scrollTop = box.scrollHeight;"
+          class="p-4 bg-white border-t border-stone-200 flex items-center gap-2">
+      <input type="hidden" id="conversation-id" name="conversation_id" value="{{ conversation_id }}" />
+      <input type="text"
+             id="chat-input"
+             name="message"
+             required
+             maxlength="1000"
+             autocomplete="off"
+             placeholder="Digite sua dúvida..."
+             class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/20 focus:border-stone-900" />
+      <button type="submit"
+              class="px-4 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-medium hover:bg-stone-800 transition flex items-center gap-2">
+        <span>Enviar</span>
+        <span id="chat-loading" class="htmx-indicator text-xs text-amber-300">...</span>
+      </button>
+    </form>
+  </section>
+
+  <!-- Coluna lateral: Sugestões e Trace do Pipeline -->
+  <aside class="lg:col-span-4 space-y-4">
+    <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-3">
+        Testar cada camada do sistema
+      </h2>
+      <div class="space-y-2">
+        {% for tag, prompt in quick_prompts %}
+          <button type="button"
+                  onclick="document.getElementById('chat-input').value = this.dataset.prompt; document.getElementById('chat-form').requestSubmit();"
+                  data-prompt="{{ prompt }}"
+                  class="w-full text-left px-3 py-2 rounded-xl border border-stone-200 hover:border-stone-400 hover:bg-stone-50 transition group">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 group-hover:text-stone-600 block">{{ tag }}</span>
+            <span class="text-xs text-stone-800">{{ prompt }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div id="pipeline-trace" class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">
+        Rastreabilidade da última resposta
+      </h2>
+      <p class="text-xs text-stone-500">
+        Envie uma mensagem para ver o caminho percorrido pelas camadas (Guardrails → Regras → Classificador → LLM + RAG → Humano).
+      </p>
+    </div>
+  </aside>
+</div>
+{% endblock %}
